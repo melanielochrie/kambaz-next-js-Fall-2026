@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 import ModuleControlButtons from "./ModuleControlButtons";
 import {
@@ -9,9 +8,13 @@ import {
 export default function Module({
     module,
     children,
+    onRemove,
+    onUpdate,
 }: {
     module: CourseModule;
     children?: ReactNode;
+    onRemove: () => void;
+    onUpdate: (module: CourseModule) => Promise<void>;
 }) {
     const updateModule = useModulesStore((state) => state.updateModule);
 
@@ -25,17 +28,26 @@ export default function Module({
                         onChange={(e) =>
                             updateModule({ ...module, name: e.target.value })
                         }
-                        onKeyDown={(e) => {
+                        onKeyDown={async (e) => {
                             if (e.key === "Enter") {
-                                updateModule({ ...module, editing: false });
+                                await onUpdate({
+                                    ...module,
+                                    name: e.currentTarget.value,
+                                    editing: false,
+                                });
                             }
                         }}
                     />
                 ) : (
                     <span>{module.name}</span>
                 )}
-                <ModuleControlButtons moduleId={module._id} />
+
+                <ModuleControlButtons
+                    moduleId={module._id}
+                    onRemove={onRemove}
+                />
             </div>
+
             <ul className="wd-lessons m-0 list-none p-0">
                 {children}
             </ul>

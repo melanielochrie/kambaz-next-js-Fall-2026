@@ -1,13 +1,35 @@
+"use client";
+
 import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import { useParams } from "next/navigation";
 import { useModulesStore } from "../../../store/modulesStore";
+import * as client from "../../client";
 
 export default function ModuleEditor() {
     const { cid } = useParams();
     const [show, setShow] = useState(false);
     const [moduleName, setModuleName] = useState("");
     const addModule = useModulesStore((state) => state.addModule);
+
+    const createModule = async () => {
+        if (!moduleName.trim()) return;
+
+        const newModule = await client.createModuleForCourse(
+            String(cid),
+            {
+                name: moduleName,
+                course: String(cid),
+                description: "",
+                lessons: [],
+            }
+        );
+
+        addModule(newModule);
+        setModuleName("");
+        setShow(false);
+    };
+
     return (
         <>
             <button
@@ -25,7 +47,9 @@ export default function ModuleEditor() {
                 >
                     <div className="w-full max-w-md rounded-lg bg-white shadow-lg">
                         <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
-                            <h3 className="m-0 text-lg font-semibold">Add Module</h3>
+                            <h3 className="m-0 text-lg font-semibold">
+                                Add Module
+                            </h3>
                             <button
                                 type="button"
                                 onClick={() => setShow(false)}
@@ -39,7 +63,9 @@ export default function ModuleEditor() {
                             <input
                                 className="w-full rounded border border-neutral-300 px-3 py-1.5"
                                 value={moduleName}
-                                onChange={(e) => setModuleName(e.target.value)}
+                                onChange={(e) =>
+                                    setModuleName(e.target.value)
+                                }
                                 id="wd-add-module-name"
                                 placeholder="Module name"
                             />
@@ -55,12 +81,7 @@ export default function ModuleEditor() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    if (!moduleName.trim()) return;
-                                    addModule({ name: moduleName, course: String(cid) });
-                                    setModuleName("");
-                                    setShow(false);
-                                }}
+                                onClick={createModule}
                                 className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
                                 id="wd-add-module-submit"
                             >

@@ -1,14 +1,83 @@
+"use client";
 
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import * as db from "../../../../database";
+import { useRouter } from "next/navigation";
+import * as client from "../client";
+import { useAssignmentsStore } from "../../../../store/assignmentsStore";
 
-export default async function AssignmentEditor({
+export default function AssignmentEditor({
     params,
 }: {
     params: Promise<{ cid: string; aid: string }>;
 }) {
-    const { cid, aid } = await params;
-    const assignment = db.assignments.find((a) => a._id === aid);
+    const { cid, aid } = use(params);
+    const router = useRouter();
+
+    const addAssignment = useAssignmentsStore(
+        (state) => state.addAssignment
+    );
+
+    const updateAssignment = useAssignmentsStore(
+        (state) => state.updateAssignment
+    );
+
+    const [assignment, setAssignment] = useState({
+        _id: aid,
+        course: cid,
+        title: "",
+        description: "",
+        points: 100,
+        due: "",
+        available: "",
+    });
+
+    const [pending, setPending] = useState(true);
+
+    useEffect(() => {
+        const load = async () => {
+            if (aid !== "new") {
+                const assignments =
+                    await client.findAssignmentsForCourse(cid);
+
+                const existing = assignments.find(
+                    (a: { _id: string }) => a._id === aid
+                );
+
+                if (existing) {
+                    setAssignment(existing);
+                } else {
+                    router.push(`/courses/${cid}/assignments`);
+                    return;
+                }
+            }
+
+            setPending(false);
+        };
+
+        load();
+    }, [cid, aid, router]);
+
+    const saveAssignment = async () => {
+        if (aid === "new") {
+            const created =
+                await client.createAssignmentForCourse(
+                    cid,
+                    assignment
+                );
+
+            addAssignment(created);
+        } else {
+            const updated =
+                await client.updateAssignment(assignment);
+
+            updateAssignment(updated);
+        }
+
+        router.push(`/courses/${cid}/assignments`);
+    };
+
+    if (pending) return null;
 
     return (
         <div id="wd-assignments-editor" className="max-w-3xl p-4">
@@ -23,13 +92,24 @@ export default async function AssignmentEditor({
                 >
                     Assignment Name
                 </label>
+
                 <input
                     id="wd-name"
                     type="text"
-                    defaultValue={assignment?.title ?? ""}
+                    value={assignment.title}
+                    onChange={(e) =>
+                        setAssignment({
+                            ...assignment,
+                            title: e.target.value,
+                        })
+                    }
                     className="w-full rounded border border-neutral-300 p-2"
                 />
-                <p id="wd-assignment-id" className="mt-2 text-sm text-neutral-600">
+
+                <p
+                    id="wd-assignment-id"
+                    className="mt-2 text-sm text-neutral-600"
+                >
                     Assignment id: {aid}
                 </p>
             </div>
@@ -41,10 +121,17 @@ export default async function AssignmentEditor({
                 >
                     Description
                 </label>
+
                 <textarea
                     id="wd-description"
                     rows={5}
-                    defaultValue={assignment?.description ?? ""}
+                    value={assignment.description}
+                    onChange={(e) =>
+                        setAssignment({
+                            ...assignment,
+                            description: e.target.value,
+                        })
+                    }
                     className="w-full rounded border border-neutral-300 p-2"
                 />
             </div>
@@ -56,10 +143,17 @@ export default async function AssignmentEditor({
                 >
                     Points
                 </label>
+
                 <input
                     id="wd-points"
                     type="number"
-                    defaultValue={assignment?.points ?? 100}
+                    value={assignment.points}
+                    onChange={(e) =>
+                        setAssignment({
+                            ...assignment,
+                            points: Number(e.target.value),
+                        })
+                    }
                     className="w-full rounded border border-neutral-300 p-2"
                 />
             </div>
@@ -71,10 +165,39 @@ export default async function AssignmentEditor({
                 >
                     Due Date
                 </label>
+
                 <input
                     id="wd-due-date"
                     type="date"
-                    defaultValue={assignment?.due ?? ""}
+                    value={assignment.due}
+                    onChange={(e) =>
+                        setAssignment({
+                            ...assignment,
+                            due: e.target.value,
+                        })
+                    }
+                    className="w-full rounded border border-neutral-300 p-2"
+                />
+            </div>
+
+            <div className="mb-6">
+                <label
+                    htmlFor="wd-available-from"
+                    className="mb-2 block font-semibold"
+                >
+                    Available from
+                </label>
+
+                <input
+                    id="wd-available-from"
+                    type="date"
+                    value={assignment.available}
+                    onChange={(e) =>
+                        setAssignment({
+                            ...assignment,
+                            available: e.target.value,
+                        })
+                    }
                     className="w-full rounded border border-neutral-300 p-2"
                 />
             </div>
@@ -84,22 +207,9 @@ export default async function AssignmentEditor({
                     htmlFor="wd-ai-editor-notes"
                     className="mb-2 block font-semibold"
                 >
-                    <div className="mb-6">
-                        <label
-                            htmlFor="wd-available-from"
-                            className="mb-2 block font-semibold"
-                        >
-                            Available from
-                        </label>
-                        <input
-                            id="wd-available-from"
-                            type="date"
-                            defaultValue={assignment?.available ?? ""}
-                            className="w-full rounded border border-neutral-300 p-2"
-                        />
-                    </div>
                     Sample notes
                 </label>
+
                 <textarea
                     id="wd-ai-editor-notes"
                     rows={3}
@@ -116,13 +226,14 @@ export default async function AssignmentEditor({
                     Cancel
                 </Link>
 
-                <Link
-                    href={`/courses/${cid}/assignments`}
+                <button
+                    type="button"
                     id="wd-save"
-                    className="rounded bg-red-600 px-4 py-2 text-white no-underline"
+                    onClick={saveAssignment}
+                    className="rounded bg-red-600 px-4 py-2 text-white"
                 >
                     Save
-                </Link>
+                </button>
             </div>
         </div>
     );

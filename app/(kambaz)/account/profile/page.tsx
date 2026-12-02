@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAccountContext, type User } from "../AccountContext";
+import * as client from "../client";
 
 type ProfileState = User & { dob?: string };
 
@@ -10,6 +11,7 @@ export default function Profile() {
   const [profile, setProfile] = useState<ProfileState | null>(null);
   const { currentUser, setCurrentUser } = useAccountContext();
   const router = useRouter();
+
   const inputStyle =
     "w-full rounded border border-neutral-300 px-3 py-2";
 
@@ -21,12 +23,20 @@ export default function Profile() {
     setProfile(currentUser);
   }, [currentUser, router]);
 
-  const signout = () => {
+  const updateProfile = async () => {
+    if (!profile) return;
+    const user = await client.updateUser(profile);
+    setCurrentUser(user);
+  };
+
+  const signout = async () => {
+    await client.signout();
     setCurrentUser(null);
     router.push("/account/signin");
   };
 
   if (!profile) return null;
+
   return (
     <div id="wd-profile-screen" className="max-w-md">
       <h1 className="mb-4 text-2xl font-semibold">
@@ -42,7 +52,9 @@ export default function Profile() {
           placeholder="username"
           className={`wd-username ${inputStyle}`}
           value={profile.username ?? ""}
-          onChange={(e) => setProfile({ ...profile, username: e.target.value })}
+          onChange={(e) =>
+            setProfile({ ...profile, username: e.target.value })
+          }
         />
       </div>
 
@@ -56,7 +68,9 @@ export default function Profile() {
           placeholder="password"
           className={`wd-password ${inputStyle}`}
           value={profile.password ?? ""}
-          onChange={(e) => setProfile({ ...profile, password: e.target.value })}
+          onChange={(e) =>
+            setProfile({ ...profile, password: e.target.value })
+          }
         />
       </div>
 
@@ -69,7 +83,9 @@ export default function Profile() {
           placeholder="First Name"
           className={inputStyle}
           value={profile.firstName ?? ""}
-          onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
+          onChange={(e) =>
+            setProfile({ ...profile, firstName: e.target.value })
+          }
         />
       </div>
 
@@ -82,7 +98,9 @@ export default function Profile() {
           placeholder="Last Name"
           className={inputStyle}
           value={profile.lastName ?? ""}
-          onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
+          onChange={(e) =>
+            setProfile({ ...profile, lastName: e.target.value })
+          }
         />
       </div>
 
@@ -95,7 +113,9 @@ export default function Profile() {
           type="date"
           className={inputStyle}
           value={profile.dob ?? ""}
-          onChange={(e) => setProfile({ ...profile, dob: e.target.value })}
+          onChange={(e) =>
+            setProfile({ ...profile, dob: e.target.value })
+          }
         />
       </div>
 
@@ -108,7 +128,9 @@ export default function Profile() {
           type="email"
           className={inputStyle}
           value={profile.email ?? ""}
-          onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+          onChange={(e) =>
+            setProfile({ ...profile, email: e.target.value })
+          }
         />
       </div>
 
@@ -120,7 +142,9 @@ export default function Profile() {
           id="wd-role"
           className={inputStyle}
           value={profile.role ?? ""}
-          onChange={(e) => setProfile({ ...profile, role: e.target.value })}
+          onChange={(e) =>
+            setProfile({ ...profile, role: e.target.value })
+          }
         >
           <option value="USER">User</option>
           <option value="ADMIN">Admin</option>
@@ -129,6 +153,15 @@ export default function Profile() {
           <option value="TA">TA</option>
         </select>
       </div>
+
+      <button
+        type="button"
+        onClick={updateProfile}
+        id="wd-update-profile-btn"
+        className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-center text-white"
+      >
+        Update Profile
+      </button>
 
       <button
         type="button"

@@ -1,15 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { useCoursesStore, type Course } from "../store/coursesStore";
+import { type Course } from "../store/coursesStore";
 
 export default function CourseCard({
     course,
     onEdit,
+    onDelete,
 }: {
     course: Course;
     onEdit: () => void;
+    onDelete: () => void;
 }) {
-    const deleteCourse = useCoursesStore((state) => state.deleteCourse);
     return (
         <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
             <Link
@@ -23,19 +24,23 @@ export default function CourseCard({
                     alt={course.name}
                     className="h-40 w-full object-cover"
                 />
+
                 <div className="p-4">
                     <h5 className="wd-dashboard-course-title m-0 mb-2 truncate text-lg font-semibold whitespace-nowrap">
                         {course.name}
                     </h5>
+
                     <p className="wd-dashboard-course-description m-0 mb-3 h-[100px] overflow-hidden text-sm text-neutral-600">
                         {course.description}
                     </p>
+
                     <button
                         type="button"
                         className="inline-flex items-center justify-center rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
                     >
                         Go
                     </button>
+
                     <button
                         type="button"
                         id="wd-edit-course-click"
@@ -47,13 +52,14 @@ export default function CourseCard({
                     >
                         Edit
                     </button>
+
                     <button
                         type="button"
                         id="wd-delete-course-click"
                         className="ms-2 inline-flex items-center justify-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
                         onClick={(event) => {
                             event.preventDefault();
-                            deleteCourse(course._id);
+                            onDelete();
                         }}
                     >
                         Delete
