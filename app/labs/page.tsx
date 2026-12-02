@@ -3,11 +3,13 @@ import Link from "next/link";
 export default function Labs() {
     return (
         <div id="wd-labs" className="p-4">
-            <h1>Labs</h1>
+            <h1 className="text-3xl font-bold mb-2">Labs</h1>
 
-            <h2>Melanie Lochrie</h2>
+            <h2 className="text-xl font-semibold mb-4">
+                Melanie Lochrie
+            </h2>
 
-            <ul>
+            <ul className="list-disc pl-6 space-y-2 text-blue-600 underline">
                 <li>
                     <Link href="/account/signin">Kambaz</Link>
                 </li>
@@ -28,15 +30,11 @@ export default function Labs() {
                 <li>
                     <Link href="/labs/lab5">Lab 5</Link>
                 </li>
-                <li>
-                    <Link href="/Kambaz">Kambaz</Link>
-                </li>
             </ul>
 
-            <div className="flex flex-col gap-2 mt-4">
+            <div className="flex flex-col gap-2 mt-4 text-blue-600 underline">
                 <a
                     id="wd-github"
-                    className="text-blue-600 underline"
                     href="https://github.com/melanielochrie/kambaz-next-js-Fall-2026"
                 >
                     GitHub Repository
@@ -44,7 +42,6 @@ export default function Labs() {
 
                 <a
                     id="wd-node-github"
-                    className="text-blue-600 underline"
                     href="https://github.com/melanielochrie/webdev-server"
                 >
                     Node GitHub Repository
@@ -52,7 +49,6 @@ export default function Labs() {
 
                 <a
                     id="wd-render"
-                    className="text-blue-600 underline"
                     href="https://webdev-server-49ra.onrender.com"
                 >
                     Render Server
