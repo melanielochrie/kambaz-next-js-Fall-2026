@@ -68,10 +68,8 @@ export default function AssignmentEditor({
 
             addAssignment(created);
         } else {
-            const updated =
-                await client.updateAssignment(assignment);
-
-            updateAssignment(updated);
+            await client.updateAssignment(assignment);
+            updateAssignment(assignment);
         }
 
         router.push(`/courses/${cid}/assignments`);

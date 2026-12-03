@@ -18,7 +18,6 @@ export default function Modules() {
     const setModules = useModulesStore((state) => state.setModules);
     const addModule = useModulesStore((state) => state.addModule);
     const deleteModule = useModulesStore((state) => state.deleteModule);
-    const updateModule = useModulesStore((state) => state.updateModule);
 
     useEffect(() => {
         const load = async () => {
@@ -51,8 +50,8 @@ export default function Modules() {
     };
 
     const onUpdateModule = async (module: CourseModule) => {
-        const updated = await client.updateModule(module);
-        updateModule(updated);
+        await client.updateModule(module);
+        setModules(await client.findModulesForCourse(courseId));
     };
 
     return (

@@ -54,7 +54,7 @@ export default function Labs() {
 
                 <a
                     id="wd-render"
-                    href="https://webdev-server-49ra.onrender.com"
+                    href="https://webdev-server-ch6-6316.onrender.com"
                 >
                     Render Server
                 </a>

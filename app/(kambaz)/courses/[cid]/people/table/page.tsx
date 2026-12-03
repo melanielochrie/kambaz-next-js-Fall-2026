@@ -1,49 +1,28 @@
+"use client";
 
-import { FaUserCircle } from "react-icons/fa";
-import * as db from "../../../../database";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import * as client from "../../../client";
+import PeopleTable from "../Table";
 
-export default async function PeopleTable({
-    params,
-}: {
-    params: Promise<{ cid: string }>;
-}) {
-    const { cid } = await params;
-    const { users, enrollments } = db;
-    const enrolled = users.filter((usr) =>
-        enrollments.some(
-            (enrollment) => enrollment.user === usr._id && enrollment.course === cid,
-        ),
-    );
+export default function PeopleTablePage() {
+    const params = useParams<{ cid: string }>();
+    const cid = params.cid ?? "RS101";
+    const [users, setUsers] = useState<any[]>([]);
+
+    const fetchUsers = async () => {
+        const enrolled = await client.findUsersForCourse(cid);
+        setUsers(enrolled);
+    };
+
+    useEffect(() => {
+        void fetchUsers();
+    }, [cid]);
 
     return (
-        <div id="wd-people-table" className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-                <thead>
-                    <tr className="border-b border-neutral-300">
-                        <th className="p-2">Name</th>
-                        <th className="p-2">Login ID</th>
-                        <th className="p-2">Section</th>
-                        <th className="p-2">Role</th>
-                        <th className="p-2">Last Activity</th>
-                        <th className="p-2">Total Activity</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {enrolled.map((usr) => (
-                        <tr key={usr._id} className="odd:bg-neutral-50">
-                            <td className="p-2 text-nowrap">
-                                <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-                                {usr.firstName} {usr.lastName}
-                            </td>
-                            <td className="p-2">{usr.loginId}</td>
-                            <td className="p-2">{usr.section}</td>
-                            <td className="p-2">{usr.role}</td>
-                            <td className="p-2">{usr.lastActivity}</td>
-                            <td className="p-2">{usr.totalActivity}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+        <PeopleTable
+            users={users}
+            fetchUsers={() => void fetchUsers()}
+        />
     );
 }

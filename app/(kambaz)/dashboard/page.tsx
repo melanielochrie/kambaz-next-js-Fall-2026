@@ -17,50 +17,41 @@ export default function Dashboard() {
 
     const courses = useCoursesStore((state) => state.courses);
     const setCourses = useCoursesStore((state) => state.setCourses);
-    const addCourse = useCoursesStore((state) => state.addCourse);
-    const updateCourse = useCoursesStore((state) => state.updateCourse);
-    const deleteCourse = useCoursesStore((state) => state.deleteCourse);
 
     const [course, setCourse] = useState<Course>(emptyCourse);
     const [showEnrollments, setShowEnrollments] = useState(false);
     const [allCourses, setAllCourses] = useState<Course[]>([]);
 
-    useEffect(() => {
-        const load = async () => {
-            if (!currentUser) {
-                setCourses([]);
-                setAllCourses([]);
-                return;
-            }
+    const reload = async () => {
+        if (!currentUser) {
+            setCourses([]);
+            setAllCourses([]);
+            return;
+        }
 
-            setCourses(await client.findMyCourses());
-            setAllCourses(await client.fetchAllCourses());
-        };
-
-        load();
-    }, [currentUser, setCourses]);
-
-    const onAddCourse = async () => {
-        const newCourse = await client.createCourse(course);
-        addCourse(newCourse);
         setCourses(await client.findMyCourses());
         setAllCourses(await client.fetchAllCourses());
     };
 
+    useEffect(() => {
+        reload();
+    }, [currentUser]);
+
+    const onAddCourse = async () => {
+        await client.createCourse(course);
+        await reload();
+    };
+
     const onDeleteCourse = async (courseId: string) => {
         await client.deleteCourse(courseId);
-        deleteCourse(courseId);
-        setCourses(await client.findMyCourses());
-        setAllCourses(await client.fetchAllCourses());
+        await reload();
     };
 
     const onUpdateCourse = async () => {
         if (course._id === "0") return;
 
-        const saved = await client.updateCourse(course);
-        updateCourse(saved);
-        setCourses(await client.findMyCourses());
-        setAllCourses(await client.fetchAllCourses());
+        await client.updateCourse(course);
+        await reload();
     };
 
     const onEnroll = async (courseId: string) => {
@@ -71,7 +62,7 @@ export default function Dashboard() {
             courseId
         );
 
-        setCourses(await client.findMyCourses());
+        await reload();
     };
 
     const onUnenroll = async (courseId: string) => {
@@ -82,7 +73,7 @@ export default function Dashboard() {
             courseId
         );
 
-        setCourses(await client.findMyCourses());
+        await reload();
     };
 
     return (
@@ -138,7 +129,7 @@ export default function Dashboard() {
                     <input
                         type="date"
                         className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-                        value={course.startDate}
+                        value={course.startDate?.slice(0, 10) || ""}
                         onChange={(e) =>
                             setCourse({ ...course, startDate: e.target.value })
                         }
@@ -181,7 +172,13 @@ export default function Dashboard() {
                             <CourseCard
                                 key={c._id}
                                 course={c}
-                                onEdit={() => setCourse(c)}
+                                onEdit={() => {
+                                    setCourse(c);
+                                    window.scrollTo({
+                                        top: 0,
+                                        behavior: "smooth",
+                                    });
+                                }}
                                 onDelete={() => onDeleteCourse(c._id)}
                             />
                         ))}
