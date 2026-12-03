@@ -30,6 +30,11 @@ export default function Labs() {
                 <li>
                     <Link href="/labs/lab5">Lab 5</Link>
                 </li>
+                <li>
+                    <Link href="/labs/lab6" id="wd-lab6-link">
+                        Lab 6
+                    </Link>
+                </li>
             </ul>
 
             <div className="flex flex-col gap-2 mt-4 text-blue-600 underline">
