@@ -1,0 +1,203 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import * as client from "../../client";
+
+export default function QuizEditor() {
+    const { cid, qid } = useParams<{
+        cid: string;
+        qid: string;
+    }>();
+
+    const router = useRouter();
+    const [quiz, setQuiz] = useState<any>(null);
+    const [activeTab, setActiveTab] = useState("Details");
+
+    const fetchQuiz = async () => {
+        const quiz = await client.findQuizById(qid);
+        setQuiz(quiz);
+    };
+
+    useEffect(() => {
+        fetchQuiz();
+    }, [qid]);
+
+    const saveQuiz = async () => {
+        await client.updateQuiz(qid, quiz);
+        router.push(`/courses/${cid}/quizzes/${qid}`);
+    };
+
+    const saveAndPublish = async () => {
+        await client.updateQuiz(qid, {
+            ...quiz,
+            published: true,
+        });
+
+        router.push(`/courses/${cid}/quizzes`);
+    };
+
+    if (!quiz) {
+        return <p>Loading quiz...</p>;
+    }
+
+    return (
+        <div id="wd-quiz-editor">
+            <h2 className="text-2xl font-bold mb-4">
+                Edit Quiz
+            </h2>
+
+            <div className="flex gap-4 border-b mb-4">
+                <button
+                    onClick={() => setActiveTab("Details")}
+                    className={`p-3 ${activeTab === "Details"
+                        ? "border-b-2 border-red-600 font-bold"
+                        : ""
+                        }`}
+                >
+                    Details
+                </button>
+
+                <button
+                    onClick={() => setActiveTab("Questions")}
+                    className={`p-3 ${activeTab === "Questions"
+                        ? "border-b-2 border-red-600 font-bold"
+                        : ""
+                        }`}
+                >
+                    Questions
+                </button>
+            </div>
+
+            {activeTab === "Details" && (
+                <div className="space-y-4">
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Title
+                        </label>
+                        <input
+                            className="border rounded p-2 w-full"
+                            value={quiz.title}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    title: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Description
+                        </label>
+                        <textarea
+                            className="border rounded p-2 w-full"
+                            rows={5}
+                            value={quiz.description}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    description: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Quiz Type
+                        </label>
+
+                        <select
+                            className="border rounded p-2 w-full"
+                            value={quiz.quizType}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    quizType: e.target.value,
+                                })
+                            }
+                        >
+                            <option>Graded Quiz</option>
+                            <option>Practice Quiz</option>
+                            <option>Graded Survey</option>
+                            <option>Ungraded Survey</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Assignment Group
+                        </label>
+
+                        <select
+                            className="border rounded p-2 w-full"
+                            value={quiz.assignmentGroup}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    assignmentGroup: e.target.value,
+                                })
+                            }
+                        >
+                            <option>Quizzes</option>
+                            <option>Exams</option>
+                            <option>Assignments</option>
+                            <option>Project</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Time Limit (Minutes)
+                        </label>
+
+                        <input
+                            type="number"
+                            min="1"
+                            className="border rounded p-2"
+                            value={quiz.timeLimit}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    timeLimit: Number(e.target.value),
+                                })
+                            }
+                        />
+                    </div>
+                </div>
+            )}
+
+            {activeTab === "Questions" && (
+                <p>No questions yet.</p>
+            )}
+
+            <hr className="my-4" />
+
+            <div className="flex justify-end gap-2">
+                <button
+                    onClick={() =>
+                        router.push(`/courses/${cid}/quizzes`)
+                    }
+                    className="bg-gray-200 px-4 py-2 rounded"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    onClick={saveQuiz}
+                    className="bg-red-600 text-white px-4 py-2 rounded"
+                >
+                    Save
+                </button>
+
+                <button
+                    onClick={saveAndPublish}
+                    className="bg-green-600 text-white px-4 py-2 rounded"
+                >
+                    Save and Publish
+                </button>
+            </div>
+        </div>
+    );
+}

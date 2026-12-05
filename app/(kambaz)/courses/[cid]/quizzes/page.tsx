@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import * as client from "./client";
+import Link from "next/link";
 
 export default function Quizzes() {
     const { cid } = useParams<{ cid: string }>();
@@ -55,7 +56,12 @@ export default function Quizzes() {
                     className="border p-4 mb-2 flex justify-between items-center"
                 >
                     <div>
-                        <h3 className="font-bold">{quiz.title}</h3>
+                        <Link
+                            href={`/courses/${cid}/quizzes/${quiz._id}`}
+                            className="font-bold text-red-600 hover:underline"
+                        >
+                            {quiz.title}
+                        </Link>
 
                         <p className="text-sm text-gray-500">
                             {quiz.published ? "Published" : "Unpublished"}
