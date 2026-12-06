@@ -4,12 +4,17 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import * as client from "../client";
+import { useAccountContext } from "../../../../account/AccountContext";
 
 export default function QuizDetails() {
     const { cid, qid } = useParams<{
         cid: string;
         qid: string;
     }>();
+
+    const { currentUser } = useAccountContext();
+    const isFaculty = currentUser?.role === "FACULTY";
+    const isStudent = currentUser?.role === "STUDENT";
 
     const [quiz, setQuiz] = useState<any>(null);
 
@@ -22,8 +27,16 @@ export default function QuizDetails() {
         fetchQuiz();
     }, [qid]);
 
+    if (!currentUser) {
+        return <p>Please sign in.</p>;
+    }
+
     if (!quiz) {
         return <p>Loading quiz...</p>;
+    }
+
+    if (isStudent && !quiz.published) {
+        return <p>This quiz is not available.</p>;
     }
 
     return (
@@ -34,32 +47,56 @@ export default function QuizDetails() {
                     {quiz.title}
                 </h2>
 
-                <div className="flex gap-2">
-                    <Link
-                        href={`/courses/${cid}/quizzes/${qid}/preview`}
-                        className="bg-gray-200 px-4 py-2 rounded"
-                    >
-                        Preview
-                    </Link>
+                {isFaculty && (
+                    <div className="flex gap-2">
+                        <Link
+                            href={`/courses/${cid}/quizzes/${qid}/preview`}
+                            className="bg-gray-200 px-4 py-2 rounded"
+                        >
+                            Preview
+                        </Link>
 
+                        <Link
+                            href={`/courses/${cid}/quizzes/${qid}/edit`}
+                            className="bg-red-600 text-white px-4 py-2 rounded"
+                        >
+                            Edit
+                        </Link>
+                    </div>
+                )}
+
+                {isStudent && (
                     <Link
-                        href={`/courses/${cid}/quizzes/${qid}/edit`}
+                        href={`/courses/${cid}/quizzes/${qid}/take`}
                         className="bg-red-600 text-white px-4 py-2 rounded"
                     >
-                        Edit
+                        Start Quiz
                     </Link>
-                </div>
+                )}
             </div>
 
             <hr className="mb-4" />
 
-            <div className="space-y-3">
-                <p><strong>Quiz Type:</strong> {quiz.quizType}</p>
+            <p className="whitespace-pre-wrap mb-4">
+                {quiz.description}
+            </p>
 
-                <p><strong>Points:</strong> 0</p>
+            <div className="space-y-3">
+                <p>
+                    <strong>Quiz Type:</strong> {quiz.quizType}
+                </p>
 
                 <p>
-                    <strong>Assignment Group:</strong> {quiz.assignmentGroup}
+                    <strong>Points:</strong> {quiz.points || 0}
+                </p>
+
+                <p>
+                    <strong>Questions:</strong> {quiz.questionCount || 0}
+                </p>
+
+                <p>
+                    <strong>Assignment Group:</strong>{" "}
+                    {quiz.assignmentGroup}
                 </p>
 
                 <p>
@@ -68,7 +105,8 @@ export default function QuizDetails() {
                 </p>
 
                 <p>
-                    <strong>Time Limit:</strong> {quiz.timeLimit} Minutes
+                    <strong>Time Limit:</strong>{" "}
+                    {quiz.timeLimit} Minutes
                 </p>
 
                 <p>
@@ -77,16 +115,23 @@ export default function QuizDetails() {
                 </p>
 
                 <p>
-                    <strong>How Many Attempts:</strong> {quiz.howManyAttempts}
+                    <strong>How Many Attempts:</strong>{" "}
+                    {quiz.multipleAttempts
+                        ? quiz.howManyAttempts
+                        : 1}
                 </p>
 
                 <p>
-                    <strong>Show Correct Answers:</strong> {quiz.showCorrectAnswers}
+                    <strong>Show Correct Answers:</strong>{" "}
+                    {quiz.showCorrectAnswers}
                 </p>
 
-                <p>
-                    <strong>Access Code:</strong> {quiz.accessCode || "None"}
-                </p>
+                {isFaculty && (
+                    <p>
+                        <strong>Access Code:</strong>{" "}
+                        {quiz.accessCode || "None"}
+                    </p>
+                )}
 
                 <p>
                     <strong>One Question at a Time:</strong>{" "}
@@ -104,21 +149,28 @@ export default function QuizDetails() {
                 </p>
 
                 <p>
-                    <strong>Due Date:</strong> {quiz.dueDate || "Not set"}
+                    <strong>Due Date:</strong>{" "}
+                    {quiz.dueDate || "Not set"}
                 </p>
 
                 <p>
-                    <strong>Available Date:</strong> {quiz.availableDate || "Not set"}
+                    <strong>Available Date:</strong>{" "}
+                    {quiz.availableDate || "Not set"}
                 </p>
 
                 <p>
-                    <strong>Until Date:</strong> {quiz.untilDate || "Not set"}
+                    <strong>Until Date:</strong>{" "}
+                    {quiz.untilDate || "Not set"}
                 </p>
 
-                <p>
-                    <strong>Status:</strong>{" "}
-                    {quiz.published ? "Published" : "Unpublished"}
-                </p>
+                {isFaculty && (
+                    <p>
+                        <strong>Status:</strong>{" "}
+                        {quiz.published
+                            ? "Published"
+                            : "Unpublished"}
+                    </p>
+                )}
             </div>
         </div>
     );

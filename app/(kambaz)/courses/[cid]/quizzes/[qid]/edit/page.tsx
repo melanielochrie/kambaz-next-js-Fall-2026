@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import * as client from "../../client";
+import Questions from "./Questions";
 
 export default function QuizEditor() {
     const { cid, qid } = useParams<{
@@ -33,7 +34,6 @@ export default function QuizEditor() {
             ...quiz,
             published: true,
         });
-
         router.push(`/courses/${cid}/quizzes`);
     };
 
@@ -103,11 +103,11 @@ export default function QuizEditor() {
                             }
                         />
                     </div>
+
                     <div>
                         <label className="block font-bold mb-1">
                             Quiz Type
                         </label>
-
                         <select
                             className="border rounded p-2 w-full"
                             value={quiz.quizType}
@@ -129,7 +129,6 @@ export default function QuizEditor() {
                         <label className="block font-bold mb-1">
                             Assignment Group
                         </label>
-
                         <select
                             className="border rounded p-2 w-full"
                             value={quiz.assignmentGroup}
@@ -147,15 +146,30 @@ export default function QuizEditor() {
                         </select>
                     </div>
 
-                    <div>
-                        <label className="block font-bold mb-1">
-                            Time Limit (Minutes)
-                        </label>
+                    <h3 className="font-bold text-lg">Options</h3>
 
+                    <div>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={quiz.shuffleAnswers}
+                                onChange={(e) =>
+                                    setQuiz({
+                                        ...quiz,
+                                        shuffleAnswers: e.target.checked,
+                                    })
+                                }
+                            />
+                            Shuffle Answers
+                        </label>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <label>Time Limit</label>
                         <input
                             type="number"
                             min="1"
-                            className="border rounded p-2"
+                            className="border rounded p-2 w-24"
                             value={quiz.timeLimit}
                             onChange={(e) =>
                                 setQuiz({
@@ -164,12 +178,190 @@ export default function QuizEditor() {
                                 })
                             }
                         />
+                        Minutes
+                    </div>
+
+                    <div>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={quiz.multipleAttempts}
+                                onChange={(e) =>
+                                    setQuiz({
+                                        ...quiz,
+                                        multipleAttempts: e.target.checked,
+                                    })
+                                }
+                            />
+                            Allow Multiple Attempts
+                        </label>
+                    </div>
+
+                    {quiz.multipleAttempts && (
+                        <div>
+                            <label className="mr-3">
+                                Allowed Attempts
+                            </label>
+                            <input
+                                type="number"
+                                min="1"
+                                className="border rounded p-2 w-24"
+                                value={quiz.howManyAttempts}
+                                onChange={(e) =>
+                                    setQuiz({
+                                        ...quiz,
+                                        howManyAttempts: Number(
+                                            e.target.value
+                                        ),
+                                    })
+                                }
+                            />
+                        </div>
+                    )}
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Show Correct Answers
+                        </label>
+                        <select
+                            className="border rounded p-2"
+                            value={quiz.showCorrectAnswers}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    showCorrectAnswers: e.target.value,
+                                })
+                            }
+                        >
+                            <option>Immediately</option>
+                            <option>After Last Attempt</option>
+                            <option>Never</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Access Code
+                        </label>
+                        <input
+                            className="border rounded p-2 w-full"
+                            value={quiz.accessCode || ""}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    accessCode: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={quiz.oneQuestionAtATime}
+                                onChange={(e) =>
+                                    setQuiz({
+                                        ...quiz,
+                                        oneQuestionAtATime:
+                                            e.target.checked,
+                                    })
+                                }
+                            />
+                            One Question at a Time
+                        </label>
+                    </div>
+
+                    <div>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={quiz.webcamRequired}
+                                onChange={(e) =>
+                                    setQuiz({
+                                        ...quiz,
+                                        webcamRequired: e.target.checked,
+                                    })
+                                }
+                            />
+                            Webcam Required
+                        </label>
+                    </div>
+
+                    <div>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={quiz.lockQuestionsAfterAnswering}
+                                onChange={(e) =>
+                                    setQuiz({
+                                        ...quiz,
+                                        lockQuestionsAfterAnswering:
+                                            e.target.checked,
+                                    })
+                                }
+                            />
+                            Lock Questions After Answering
+                        </label>
+                    </div>
+
+                    <hr className="my-4" />
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Due Date
+                        </label>
+                        <input
+                            type="datetime-local"
+                            className="border rounded p-2"
+                            value={quiz.dueDate || ""}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    dueDate: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Available From
+                        </label>
+                        <input
+                            type="datetime-local"
+                            className="border rounded p-2"
+                            value={quiz.availableDate || ""}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    availableDate: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block font-bold mb-1">
+                            Until
+                        </label>
+                        <input
+                            type="datetime-local"
+                            className="border rounded p-2"
+                            value={quiz.untilDate || ""}
+                            onChange={(e) =>
+                                setQuiz({
+                                    ...quiz,
+                                    untilDate: e.target.value,
+                                })
+                            }
+                        />
                     </div>
                 </div>
             )}
 
             {activeTab === "Questions" && (
-                <p>No questions yet.</p>
+                <Questions qid={qid} />
             )}
 
             <hr className="my-4" />
