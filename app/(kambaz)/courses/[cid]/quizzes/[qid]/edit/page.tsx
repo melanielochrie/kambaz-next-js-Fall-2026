@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import * as client from "../../client";
 import Questions from "./Questions";
+import RichTextEditor from "../../RichTextEditor";
 
 export default function QuizEditor() {
     const { cid, qid } = useParams<{
@@ -22,6 +23,18 @@ export default function QuizEditor() {
 
     useEffect(() => {
         fetchQuiz();
+    }, [qid]);
+
+    useEffect(() => {
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        if (params.get("tab") === "questions") {
+            setActiveTab("Questions");
+        } else {
+            setActiveTab("Details");
+        }
     }, [qid]);
 
     const saveQuiz = async () => {
@@ -91,15 +104,10 @@ export default function QuizEditor() {
                         <label className="block font-bold mb-1">
                             Description
                         </label>
-                        <textarea
-                            className="border rounded p-2 w-full"
-                            rows={5}
-                            value={quiz.description}
-                            onChange={(e) =>
-                                setQuiz({
-                                    ...quiz,
-                                    description: e.target.value,
-                                })
+                        <RichTextEditor
+                            value={quiz.description || ""}
+                            onChange={(value) =>
+                                setQuiz({ ...quiz, description: value })
                             }
                         />
                     </div>

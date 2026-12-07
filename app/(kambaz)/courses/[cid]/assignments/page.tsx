@@ -6,6 +6,7 @@ import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
 import * as client from "./client";
+import { useAccountContext } from "../../../account/AccountContext";
 
 export default function Assignments({
     params,
@@ -14,6 +15,9 @@ export default function Assignments({
 }) {
     const { cid } = use(params);
     const router = useRouter();
+
+    const { currentUser } = useAccountContext();
+    const isFaculty = currentUser?.role === "FACULTY";
 
     const assignments = useAssignmentsStore(
         (state) => state.assignments
@@ -40,6 +44,8 @@ export default function Assignments({
     const onDeleteAssignment = async (
         assignmentId: string
     ) => {
+        if (!isFaculty) return;
+
         await client.deleteAssignment(assignmentId);
         deleteAssignment(assignmentId);
     };
@@ -57,28 +63,30 @@ export default function Assignments({
                     />
                 </div>
 
-                <div className="flex gap-2">
-                    <button
-                        id="wd-add-assignment-group"
-                        type="button"
-                        className="inline-flex items-center gap-1 rounded border px-3 py-1.5 text-sm"
-                    >
-                        <FaPlus /> Group
-                    </button>
+                {isFaculty && (
+                    <div className="flex gap-2">
+                        <button
+                            id="wd-add-assignment-group"
+                            type="button"
+                            className="inline-flex items-center gap-1 rounded border px-3 py-1.5 text-sm"
+                        >
+                            <FaPlus /> Group
+                        </button>
 
-                    <button
-                        id="wd-add-assignment"
-                        type="button"
-                        className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-                        onClick={() =>
-                            router.push(
-                                `/courses/${cid}/assignments/new`
-                            )
-                        }
-                    >
-                        <FaPlus /> Assignment
-                    </button>
-                </div>
+                        <button
+                            id="wd-add-assignment"
+                            type="button"
+                            className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+                            onClick={() =>
+                                router.push(
+                                    `/courses/${cid}/assignments/new`
+                                )
+                            }
+                        >
+                            <FaPlus /> Assignment
+                        </button>
+                    </div>
+                )}
             </div>
 
             <h3
@@ -87,12 +95,14 @@ export default function Assignments({
             >
                 <span>ASSIGNMENTS 40% of Total</span>
 
-                <button
-                    type="button"
-                    className="rounded border bg-white px-2 py-0.5 text-sm"
-                >
-                    <FaPlus />
-                </button>
+                {isFaculty && (
+                    <button
+                        type="button"
+                        className="rounded border bg-white px-2 py-0.5 text-sm"
+                    >
+                        <FaPlus />
+                    </button>
+                )}
             </h3>
 
             <ul id="wd-assignment-list" className="m-0 list-none p-0">

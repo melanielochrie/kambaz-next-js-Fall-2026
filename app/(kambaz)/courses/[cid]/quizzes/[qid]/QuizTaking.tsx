@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import RichText from "../RichText";
 
 export default function QuizTaking({
     quiz,
@@ -42,9 +43,7 @@ export default function QuizTaking({
                 {quiz.title}
             </h2>
 
-            <p className="whitespace-pre-wrap mb-4">
-                {quiz.description}
-            </p>
+            <RichText value={quiz.description || ""} />
 
             <div className="flex gap-4 mb-4 text-gray-600">
                 <span>Points: {quiz.points}</span>
@@ -66,9 +65,7 @@ export default function QuizTaking({
 
                     <div className="p-4 space-y-3">
 
-                        <p className="whitespace-pre-wrap">
-                            {question.question}
-                        </p>
+                        <RichText value={question.question || ""} />
 
                         {question.questionType === "Multiple Choice" &&
                             question.choices.map(

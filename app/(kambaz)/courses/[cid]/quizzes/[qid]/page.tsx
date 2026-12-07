@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import * as client from "../client";
 import { useAccountContext } from "../../../../account/AccountContext";
+import RichText from "../RichText";
 
 export default function QuizDetails() {
     const { cid, qid } = useParams<{
@@ -77,9 +78,9 @@ export default function QuizDetails() {
 
             <hr className="mb-4" />
 
-            <p className="whitespace-pre-wrap mb-4">
-                {quiz.description}
-            </p>
+            <div className="whitespace-pre-wrap mb-4">
+                <RichText value={quiz.description || ""} />
+            </div>
 
             <div className="space-y-3">
                 <p>

@@ -1,5 +1,7 @@
 "use client";
 
+import RichText from "../RichText";
+
 export default function QuizResults({
     result,
     questions,
@@ -46,8 +48,8 @@ export default function QuizResults({
                 <div
                     key={item.questionId}
                     className={`border rounded p-4 mb-3 ${item.correct
-                            ? "border-green-600"
-                            : "border-red-600"
+                        ? "border-green-600"
+                        : "border-red-600"
                         }`}
                 >
                     <div className="flex justify-between mb-3">
@@ -71,9 +73,7 @@ export default function QuizResults({
                         {item.title}
                     </h3>
 
-                    <p className="whitespace-pre-wrap my-2">
-                        {item.question}
-                    </p>
+                    <RichText value={item.question || ""} />
 
                     <p>
                         <strong>Your Answer:</strong>{" "}

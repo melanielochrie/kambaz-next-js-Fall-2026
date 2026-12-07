@@ -53,7 +53,7 @@ export default function QuizPreview() {
 
             <div className="flex justify-end mb-4">
                 <Link
-                    href={`/courses/${cid}/quizzes/${qid}/edit`}
+                    href={`/courses/${cid}/quizzes/${qid}/edit?tab=questions`}
                     className="bg-gray-200 px-4 py-2 rounded"
                 >
                     Edit Quiz

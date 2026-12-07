@@ -140,8 +140,9 @@ export default function Profile() {
         </label>
         <select
           id="wd-role"
-          className={inputStyle}
+          className={`${inputStyle} bg-gray-100`}
           value={profile.role ?? ""}
+          disabled={currentUser?.role !== "ADMIN"}
           onChange={(e) =>
             setProfile({ ...profile, role: e.target.value })
           }

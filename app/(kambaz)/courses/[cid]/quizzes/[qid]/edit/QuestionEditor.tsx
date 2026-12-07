@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import RichTextEditor from "../../RichTextEditor";
 
 export default function QuestionEditor({
     question,
@@ -107,15 +108,10 @@ export default function QuestionEditor({
                     Question
                 </label>
 
-                <textarea
-                    className="border rounded p-2 w-full"
-                    rows={4}
-                    value={draft.question}
-                    onChange={(e) =>
-                        setDraft({
-                            ...draft,
-                            question: e.target.value,
-                        })
+                <RichTextEditor
+                    value={draft.question || ""}
+                    onChange={(value) =>
+                        setDraft({ ...draft, question: value })
                     }
                 />
             </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import * as client from "../../client";
 import QuestionEditor from "./QuestionEditor";
+import RichText from "../../RichText";
 
 export default function Questions({
     qid,
@@ -11,6 +12,7 @@ export default function Questions({
 }) {
     const [questions, setQuestions] = useState<any[]>([]);
     const [editingId, setEditingId] = useState("");
+    const [newQuestion, setNewQuestion] = useState<any>(null);
 
     const fetchQuestions = async () => {
         const questions =
@@ -23,17 +25,25 @@ export default function Questions({
         fetchQuestions();
     }, [qid]);
 
-    const addQuestion = async () => {
-        const question = await client.createQuestion(
-            qid,
-            {
-                title: `Question ${questions.length + 1}`,
-                questionType: "Multiple Choice",
-            }
-        );
+    const addQuestion = () => {
+        setEditingId("");
 
+        setNewQuestion({
+            title: `Question ${questions.length + 1}`,
+            questionType: "Multiple Choice",
+            points: 1,
+            question: "",
+            choices: ["", ""],
+            correctAnswer: 0,
+            correctBoolean: true,
+            correctAnswers: [""],
+        });
+    };
+
+    const saveNewQuestion = async (question: any) => {
+        await client.createQuestion(qid, question);
+        setNewQuestion(null);
         await fetchQuestions();
-        setEditingId(question._id);
     };
 
     const updateQuestion = async (question: any) => {
@@ -43,13 +53,13 @@ export default function Questions({
         );
 
         setEditingId("");
-        fetchQuestions();
+        await fetchQuestions();
     };
 
     const deleteQuestion = async (questionId: string) => {
         await client.deleteQuestion(questionId);
         setEditingId("");
-        fetchQuestions();
+        await fetchQuestions();
     };
 
     const totalPoints = questions.reduce(
@@ -70,7 +80,7 @@ export default function Questions({
                 </span>
             </div>
 
-            {questions.length === 0 && (
+            {questions.length === 0 && !newQuestion && (
                 <p className="mb-4">
                     No questions yet.
                 </p>
@@ -100,6 +110,7 @@ export default function Questions({
 
                                     <button
                                         className="text-blue-600"
+                                        disabled={!!newQuestion || !!editingId}
                                         onClick={() =>
                                             setEditingId(question._id)
                                         }
@@ -109,6 +120,7 @@ export default function Questions({
 
                                     <button
                                         className="text-red-600"
+                                        disabled={!!newQuestion || !!editingId}
                                         onClick={() =>
                                             deleteQuestion(question._id)
                                         }
@@ -123,9 +135,9 @@ export default function Questions({
                                     {question.questionType}
                                 </p>
 
-                                <p className="whitespace-pre-wrap">
-                                    {question.question}
-                                </p>
+                                <RichText
+                                    value={question.question || ""}
+                                />
 
                                 {question.questionType === "Multiple Choice" &&
                                     question.choices.map(
@@ -172,9 +184,18 @@ export default function Questions({
                 </div>
             ))}
 
+            {newQuestion && (
+                <QuestionEditor
+                    question={newQuestion}
+                    onSave={saveNewQuestion}
+                    onCancel={() => setNewQuestion(null)}
+                />
+            )}
+
             <button
                 onClick={addQuestion}
-                className="bg-gray-200 px-4 py-2 rounded"
+                disabled={!!newQuestion || !!editingId}
+                className="bg-gray-200 px-4 py-2 rounded disabled:opacity-50"
             >
                 + New Question
             </button>

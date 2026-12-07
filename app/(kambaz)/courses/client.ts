@@ -57,7 +57,7 @@ export const createModuleForCourse = async (
     courseId: string,
     module: unknown
 ) => {
-    const response = await axios.post(
+    const response = await axiosWithCredentials.post(
         `${COURSES_API}/${courseId}/modules`,
         module
     );
@@ -65,14 +65,14 @@ export const createModuleForCourse = async (
 };
 
 export const deleteModule = async (moduleId: string) => {
-    const response = await axios.delete(
+    const response = await axiosWithCredentials.delete(
         `${MODULES_API}/${moduleId}`
     );
     return response.data;
 };
 
 export const updateModule = async (module: { _id: string }) => {
-    const response = await axios.put(
+    const response = await axiosWithCredentials.put(
         `${MODULES_API}/${module._id}`,
         module
     );
